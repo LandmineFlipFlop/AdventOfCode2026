@@ -1,6 +1,6 @@
 import sys, time, math
-sys.path.append("/useful_functions.py")
-from useful_functions import *
+sys.path.append("/utils.py")
+from utils import *
 
 
 def clamp(value, minimum, maximum):
