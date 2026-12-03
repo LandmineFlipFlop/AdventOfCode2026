@@ -105,7 +105,7 @@ def timerstop(start_time):
 
 
 def outofbounds(pos, max):
-    if pos[0] > max[0] or pos[1] > max[1] or pos[0] < 0 or pos[1] < 0:
+    if pos[0] >= max[0] or pos[1] >= max[1] or pos[0] < 0 or pos[1] < 0:
         return True
     return False
 
