@@ -1,16 +1,17 @@
 import sys, time, copy
 sys.path.append("../utils.py")
 from utils import *
-with open ('05test.txt', 'r') as casefile:
-    lines = casefile.read().split('] [')
-# with open ('05full.txt', 'r') as casefile:
+# with open ('05test.txt', 'r') as casefile:
 #     lines = casefile.read().split('] [')
+with open ('05full.txt', 'r') as casefile:
+    lines = casefile.read().split('] [')
 startTime = time.time()
 count = 0
 
 lines[0] = lines[0][1:]
 lines[len(lines)-1] = lines[len(lines)-1][:-1]
 
+sys.setrecursionlimit(5000)
 
 def octal(decimal):
     converted = ''
@@ -26,11 +27,6 @@ outcomes = []
 
 def buttonpress(action, current, depth):
     result = int(current)
-
-    if current > 999:
-        return
-    if not (current in outcomes):
-        outcomes.append(current)
 
     if action == 'bksp':
         if current != 0:
@@ -63,8 +59,14 @@ def buttonpress(action, current, depth):
     else:
         result = int(str(result) + action)
 
-    if result == current and depth > 0:
+    if result > 9999:
         return
+    if result in outcomes:
+        return
+    outcomes.append(result)
+    if result == current and depth != 0:
+        return
+
     j = 0
     while j < len(lines):
         buttonpress(lines[j], result, depth + 1)
