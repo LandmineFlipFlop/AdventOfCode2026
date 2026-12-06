@@ -6,6 +6,7 @@ from utils import *
 with open ('06full.txt', 'r') as casefile:
     lines = casefile.read().splitlines()
 startTime = time.time()
+count = [0,0]
 
 connections = {}
 
@@ -93,18 +94,45 @@ while temp:
 
 result = {1:[], 2:[], 3:[], 2026:[]}
 
+A = []
+B = []
+C = []
+D = []
 row = 0
 while row < len(grid):
     if '1' in grid[row]:
-        print('1: ' + str(row) + ', ' + str(grid[row].index('1')) )
+        A = [row,grid[row].index('1')]
+        print('1: ' + str(A[0]) + ', ' + str(A[1]) )
     if '2' in grid[row]:
-        print('2: ' + str(row) + ', ' + str(grid[row].index('2')) )
+        B = [row,grid[row].index('2')]
+        print('2: ' + str(B[0]) + ', ' + str(B[1]) )
     if '3' in grid[row]:
-        print('3: ' + str(row) + ', ' + str(grid[row].index('3')) )
+        C = [row,grid[row].index('3')]
+        print('3: ' + str(C[0]) + ', ' + str(C[1]) )
     if '2026' in grid[row]:
-        print('2026: ' + str(row) + ', ' + str(grid[row].index('2026')) )
+        D = [row,grid[row].index('2026')]
+        print('2026: ' + str(D[0]) + ', ' + str(D[1]) )
     row += 1
 
+if abs(A[0] - B[0]) == 18:
+    if A[0] > B[0]:
+        count[0] = 47 - A[0] + D[0]
+    else:
+        count[0] = 47 + A[0] - D[0]
+    if A[1] < B[1]:
+        count[1] = 30 - A[1] + D[1]
+    else:
+        count[1] = 30 + A[1] - D[1]
+else:
+    if A[0] < B[0]:
+        count[1] = 30 - A[0] + D[0]
+    else:
+        count[1] = 30 + A[0] - D[0]
+    if A[1] > B[1]:
+        count[0] = 47 - A[1] + D[1]
+    else:
+        count[0] = 47 + A[1] - D[1]
 
-print(green("DIY math for the answer  :3"))
+
+print(green("count:  " + str(count[0]) + "," + str(count[1]) ))
 timerstop(startTime)
