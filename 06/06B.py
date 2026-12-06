@@ -46,13 +46,27 @@ grid[0][1] = connections[corners[0]][0]
 grid[1][0] = connections[corners[0]][1]
 
 def removeplaced():
-    for layer in grid:
-        for cell in layer:
-            if cell != '':
-                for layer2 in grid:
-                    for cell2 in layer2:
-                        if cell2 in connections[cell]:
-                            connections[cell].remove(cell2)
+    layer = 0
+    while layer < len(grid):
+        cell = 0
+        while cell < len(grid):
+            if grid[layer][cell] == '8':
+                pass
+            if grid[layer][cell] != '':
+                if layer < len(grid) - 1:
+                    if grid[layer + 1][cell] in connections[grid[layer][cell]]:
+                        connections[grid[layer][cell]].remove(grid[layer + 1][cell])
+                if 0 < layer:
+                    if grid[layer - 1][cell] in connections[grid[layer][cell]]:
+                        connections[grid[layer][cell]].remove(grid[layer - 1][cell])
+                if cell < len(grid) - 1:
+                    if grid[layer][cell + 1] in connections[grid[layer][cell]]:
+                        connections[grid[layer][cell]].remove(grid[layer][cell + 1])
+                if 0 < cell:
+                    if grid[layer][cell - 1] in connections[grid[layer][cell]]:
+                        connections[grid[layer][cell]].remove(grid[layer][cell - 1])
+            cell += 1
+        layer += 1
 
 
 def sharedconnection(connect1, connect2):
