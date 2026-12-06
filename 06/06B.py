@@ -50,8 +50,6 @@ def removeplaced():
     while layer < len(grid):
         cell = 0
         while cell < len(grid):
-            if grid[layer][cell] == '8':
-                pass
             if grid[layer][cell] != '':
                 if layer < len(grid) - 1:
                     if grid[layer + 1][cell] in connections[grid[layer][cell]]:
