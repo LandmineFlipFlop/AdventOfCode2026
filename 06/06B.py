@@ -31,6 +31,32 @@ for connection in connections:
     if len(connections[connection]) < 3:
         corners.append(connection)
 
+grid = []
+row = 0
+while row < int(math.sqrt(len(connections))):
+    grid.append([])
+    col = 0
+    while col < int(math.sqrt(len(connections))):
+        grid[row].append('')
+        col += 1
+    row += 1
+
+grid[0][0] = corners[0]
+grid[0][1] = connections[corners[0]][0]
+grid[1][0] = connections[corners[0]][1]
+
+def removeplaced():
+    for row in grid:
+        for col in row:
+            if col != '':
+                for layer in grid:
+                    for cell in layer:
+                        if cell in connections[col]:
+                            connections[col].remove(cell)
+
+removeplaced()
+
+printmap(grid)
 
 print(connections)
 
