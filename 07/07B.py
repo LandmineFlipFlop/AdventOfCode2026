@@ -1,10 +1,10 @@
 import sys, time, copy
 sys.path.append("../utils.py")
 from utils import *
-# with open ('07test.txt', 'r') as casefile:
-#     lines = casefile.read().splitlines()
-with open ('07full.txt', 'r') as casefile:
+with open ('07test.txt', 'r') as casefile:
     lines = casefile.read().splitlines()
+# with open ('07full.txt', 'r') as casefile:
+#     lines = casefile.read().splitlines()
 startTime = time.time()
 count = 0
 
@@ -17,10 +17,15 @@ while i < len(lines):
         lines[i][2] = lines[i][2].split(',')
         lines[i][2][0] = int(lines[i][2][0])
         lines[i][2][1] = int(lines[i][2][1])
+
     elif ' is between ' in lines[i]:
         lines[i] = ['between'] + lines[i].split(' is between ')
         lines[i][2] = lines[i][2].split(' and ')
-    else:
+
+        lines.append(['away', lines[i][2][0], [lines[i][1], lines[i][2][1]]])
+        lines.append(['away', lines[i][2][1], [lines[i][1], lines[i][2][0]]])
+
+    elif ' from ' in lines[i]:
         lines[i] = ['from'] + lines[i].split(' is ')
         lines[i] += [lines[i][2].split(' from ')[1]]
         lines[i][2] = lines[i][2].split(' from ')[0].split(',')
@@ -32,17 +37,27 @@ while i < len(lines):
             lines[i][2][1] = lines[i][2][1][1:]
         lines[i][2][1] = int(lines[i][2][1])
 
+        lines.append(['to', lines[i][3], [-lines[i][2][0], -lines[i][2][1]], [lines[i][1]]])
+
     i += 1
 
 
 locations = {}
 confirmed = {}
 for line in lines:
-    locations[line[1]] = line
-    locations[line[1]].pop(1)
+    ID = line[1]
+    if not ID in locations:
+        locations[ID] = line
+        locations[ID] = [locations[ID]]
+        locations[ID][0].pop(1)
+    else:
+        temp = line
+        temp.pop(1)
+        locations[ID] += [temp]
 
+print(locations)
 
-def getlocation(ID):
+def getlocation(ID): # broken, needs fix
     if ID in confirmed:
         return confirmed[ID]
     if not ID in locations:
@@ -63,11 +78,7 @@ def getlocation(ID):
     return confirmed[ID]
 
 
-for item in locations:
-    if item not in confirmed:
-        temp = getlocation(item)
-        if temp != 'NaN':
-            confirmed[item] = temp
+count = getlocation('X')
 
 # [Y] is a,b from [X]
 # [X] is -(a),-(b) from [Y]
@@ -76,4 +87,5 @@ for item in locations:
 # [Y] = 2[Z] - [X]
 # [X] = 2[Z] - [Y]
 
+print(green('count: ' + str(count)))
 timerstop(startTime)
