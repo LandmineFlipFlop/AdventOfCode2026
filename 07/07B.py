@@ -37,7 +37,7 @@ while i < len(lines):
             lines[i][2][1] = lines[i][2][1][1:]
         lines[i][2][1] = int(lines[i][2][1])
 
-        lines.append(['to', lines[i][3], [-lines[i][2][0], -lines[i][2][1]], [lines[i][1]]])
+        lines.append(['to', lines[i][3], [-lines[i][2][0], -lines[i][2][1]], lines[i][1]])
 
     i += 1
 
@@ -55,25 +55,47 @@ for line in lines:
         temp.pop(1)
         locations[ID] += [temp]
 
-print(locations)
+visited = []
 
 def getlocation(ID):
     if ID in confirmed:
         return confirmed[ID]
-    if not ID in locations:
+    if not ID in locations or ID in visited:
         return 'NaN'
+    visited.append(ID)
+    answer = []
+    for combo in locations[ID]:
+        if combo[0] == 'at':
+            answer = combo[1]
 
+        elif combo[0] == 'from' or combo[0] == 'to':
+            answer = getlocation(combo[2])
+            if answer != 'NaN':
+                answer[0] += combo[1][0]
+                answer[1] += combo[1][1]
 
+        elif combo[0] == 'between':
+            answer = getlocation(combo[1][0])
+            temp = getlocation(combo[1][1])
+            if answer != 'NaN' and temp != 'NaN':
+                answer[0] = int((answer[0] + temp[0]) * 0.5)
+                answer[1] = int((answer[1] + temp[1]) * 0.5)
 
-print(locations['X'])
+        elif combo[0] == 'away':
+            answer = getlocation(combo[1][0])
+            temp = getlocation(combo[1][1])
+            if answer != 'NaN' and temp != 'NaN':
+                answer[0] = (2 * answer[0]) - temp[0]
+                answer[1] = (2 * answer[1]) - temp[1]
+        if answer != 'NaN':
+            print(green(answer) + ' - ' + yellow(ID))
+            confirmed[ID] = answer
+            return answer
+    return 'NaN'
+
 count = getlocation('X')
 
-# [Y] is a,b from [X]
-# [X] is -(a),-(b) from [Y]
 
-# [Z] = 0.5*([X] + [Y])
-# [Y] = 2[Z] - [X]
-# [X] = 2[Z] - [Y]
-
-print(green('count: ' + str(count)))
+if count != 'NaN':
+    print(green('count:  ' + str(count[0]) + ',' + str(count[1]) ))
 timerstop(startTime)
