@@ -1,10 +1,10 @@
 import sys, time, copy
 sys.path.append("../utils.py")
 from utils import *
-with open ('07test.txt', 'r') as casefile:
-    lines = casefile.read().splitlines()
-# with open ('07full.txt', 'r') as casefile:
+# with open ('07test.txt', 'r') as casefile:
 #     lines = casefile.read().splitlines()
+with open ('07full.txt', 'r') as casefile:
+    lines = casefile.read().splitlines()
 startTime = time.time()
 count = 0
 
@@ -57,27 +57,15 @@ for line in lines:
 
 print(locations)
 
-def getlocation(ID): # broken, needs fix
+def getlocation(ID):
     if ID in confirmed:
         return confirmed[ID]
     if not ID in locations:
         return 'NaN'
-    if locations[ID][0] == 'at':
-        confirmed[ID] = locations[ID][1]
-    elif locations[ID][0] == 'from':
-        temp = getlocation(locations[ID][2])
-        if temp == 'NaN':
-            return 'NaN'
-        confirmed[ID] = [temp[0] + locations[ID][1][0], temp[1] + locations[ID][1][1]]
-    elif locations[ID][0] == 'between':
-        temp1 = getlocation(locations[ID][1][0])
-        temp2 = getlocation(locations[ID][1][1])
-        if temp1 == 'NaN' or temp2 == 'NaN':
-            return 'NaN'
-        confirmed[ID] = [int( (temp1[0] + temp2[0]) * 0.5 ), int( (temp1[1] + temp2[1]) * 0.5 )]
-    return confirmed[ID]
 
 
+
+print(locations['X'])
 count = getlocation('X')
 
 # [Y] is a,b from [X]
