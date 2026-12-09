@@ -110,31 +110,6 @@ def travelpath(position, previous, depth):
     tile = lines[y][x]
     connection[previous] = 0
 
-    if y == 0 and x == 0 and depth > 0:
-        for row in lines:
-            if '.' in row:
-                return False
-        return True
-
-    i = 0
-    while i < 4:
-        if connection[i] == 1:
-            temp = [0, 0, 0, 0]
-            temp[i] = 1
-            temp[previous] = 1
-            dy = y + {0:-1,1:0,2:0,3:1}[i]
-            dx = x + {0:0,1:-1,2:1,3:0}[i]
-            if connections[dy][dx][3 - i] == 1:
-                lines[y][x] = bends[str(temp)]
-                updateconnections()
-                if travelpath([dy, dx], 3 - i, depth + 1):
-                    return True
-        i += 1
-
-    lines[y][x] = tile
-    updateconnections()
-    return False
-
 
 travelpath([0,0], 3, 0)
 
