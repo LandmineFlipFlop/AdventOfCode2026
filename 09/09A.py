@@ -8,7 +8,71 @@ with open ('09test.txt', 'r') as casefile:
 startTime = time.time()
 count = 0
 
+i = 0
+while i < len(lines):
+    lines[i] = list(lines[i])
+    i += 1
 
+height = len(lines)
+width = len(lines[0])
+
+connections = []
+row = 0
+while row < height:
+    connections.append([])
+    col = 0
+    while col < width:
+        connections[row].append([0,0,0,0])
+        col += 1
+    row += 1
+
+bends = {'[0, 0, 1, 1]':'F', '[0, 1, 0, 1]':'7',
+         '[1, 0, 1, 0]':'L', '[1, 1, 0, 0]':'J',
+         '[1, 0, 0, 1]':'|', '[0, 1, 1, 0]':'-'}
+
+def updateconnections():
+    row = 0
+    while row < height:
+        col = 0
+        while col < width:
+            if lines[row][col] == '.':
+                if row > 0:
+                    if lines[row - 1][col] in ['.', 'F', '7']:
+                        connections[row][col][0] = 1
+                if row < height - 1:
+                    if lines[row + 1][col] in ['.', 'L', 'J']:
+                        connections[row][col][3] = 1
+                if col > 0:
+                    if lines[row][col - 1] in ['.', 'F', 'L']:
+                        connections[row][col][1] = 1
+                if col < width - 1:
+                    if lines[row][col + 1] in ['.', '7', 'J']:
+                        connections[row][col][2] = 1
+            else:
+                connections[row][col] = []
+            col += 1
+        row += 1
+
+def updatemap():
+    setted = False
+    row = 0
+    while row < height:
+        col = 0
+        while col < width:
+            if lines[row][col] == '.':
+                if sum(connections[row][col]) == 2:
+                    lines[row][col] = bends[str(connections[row][col])]
+                    setted = True
+            col += 1
+        row += 1
+    return setted
+
+proceed = True
+while proceed:
+    printmap(lines)
+    print()
+    updateconnections()
+    proceed = updatemap()
 
 
 
