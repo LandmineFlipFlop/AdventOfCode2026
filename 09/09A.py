@@ -35,19 +35,33 @@ def updateconnections():
     while row < height:
         col = 0
         while col < width:
+            connections[row][col] = [0, 0, 0, 0]
             if lines[row][col] == '.':
                 if row > 0:
-                    if lines[row - 1][col] in ['.', 'F', '7']:
+                    if lines[row - 1][col] in ['F', '7', '|']:
                         connections[row][col][0] = 1
                 if row < height - 1:
-                    if lines[row + 1][col] in ['.', 'L', 'J']:
+                    if lines[row + 1][col] in ['L', 'J', '|']:
                         connections[row][col][3] = 1
                 if col > 0:
-                    if lines[row][col - 1] in ['.', 'F', 'L']:
+                    if lines[row][col - 1] in ['F', 'L', '-']:
                         connections[row][col][1] = 1
                 if col < width - 1:
-                    if lines[row][col + 1] in ['.', '7', 'J']:
+                    if lines[row][col + 1] in ['7', 'J', '-']:
                         connections[row][col][2] = 1
+                if sum(connections[row][col]) != 2:
+                    if row > 0:
+                        if lines[row - 1][col] in ['.']:
+                            connections[row][col][0] = 1
+                    if row < height - 1:
+                        if lines[row + 1][col] in ['.']:
+                            connections[row][col][3] = 1
+                    if col > 0:
+                        if lines[row][col - 1] in ['.']:
+                            connections[row][col][1] = 1
+                    if col < width - 1:
+                        if lines[row][col + 1] in ['.']:
+                            connections[row][col][2] = 1
             else:
                 connections[row][col] = []
             col += 1
@@ -69,12 +83,13 @@ def updatemap():
 
 proceed = True
 while proceed:
-    printmap(lines)
-    print()
     updateconnections()
     proceed = updatemap()
 
+printmap(lines)
+print()
 
+scores = {'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13}
 
 print(green("count: " + str(count)))
 timerstop(startTime)
