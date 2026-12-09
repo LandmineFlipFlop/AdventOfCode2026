@@ -1,10 +1,10 @@
 import sys, time, copy
 sys.path.append("../utils.py")
 from utils import *
-with open ('09test.txt', 'r') as casefile:
-    lines = casefile.read().splitlines()
-# with open ('09full.txt', 'r') as casefile:
+# with open ('09test.txt', 'r') as casefile:
 #     lines = casefile.read().splitlines()
+with open ('09full.txt', 'r') as casefile:
+    lines = casefile.read().splitlines()
 startTime = time.time()
 count = 0
 
@@ -86,10 +86,15 @@ while proceed:
     updateconnections()
     proceed = updatemap()
 
-printmap(lines)
-print()
+scores = {'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13, '.': 0, '#': 0}
 
-scores = {'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13}
+row = 0
+while row < height:
+    col = 0
+    while col < width:
+        count += scores[lines[row][col]] * (1 + row + (1000 * col))
+        col += 1
+    row += 1
 
 print(green("count: " + str(count)))
 timerstop(startTime)
