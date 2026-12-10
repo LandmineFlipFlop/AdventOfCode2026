@@ -1,12 +1,14 @@
 import sys, time, copy
 sys.path.append("../utils.py")
 from utils import *
-with open ('09test.txt', 'r') as casefile:
-    lines = casefile.read().splitlines()
-# with open ('09full.txt', 'r') as casefile:
+# with open ('09test.txt', 'r') as casefile:
 #     lines = casefile.read().splitlines()
+with open ('09full.txt', 'r') as casefile:
+    lines = casefile.read().splitlines()
 startTime = time.time()
 count = 0
+
+sys.setrecursionlimit(20000)
 
 i = 0
 while i < len(lines):
@@ -139,7 +141,7 @@ def betterprint(grid, visited):
         better.append([])
         col = 0
         while col < width:
-            char = {'F':'╭-','7':'╮ ','J':'╯ ','L':'╰-','-':'--','|':'| ','#':'##','.':'  ',0:red('0 '),1:green('1 ')}[grid[row][col]]
+            char = {'F':'╭—','7':'╮ ','J':'╯ ','L':'╰—','-':'——','|':'│ ','#':'██','.':'░░',0:red('0 '),1:green('1 ')}[grid[row][col]]
             if visited[row][col] == 0:
                 char = red(char)
             else:
@@ -151,6 +153,7 @@ def betterprint(grid, visited):
     print()
 
 def travelpath(position, previous, visited, grid):
+    print(position)
     y = position[0]
     x = position[1]
     if visited[y][x] == 1:
@@ -158,26 +161,34 @@ def travelpath(position, previous, visited, grid):
             if 0 in row:
                 return False
         return True
+    toggled = []
     visited[y][x] = 1
-    connection = connections[y][x] + []
+    toggled.append([y, x])
     tile = lines[y][x]
-    connection[previous] = 0
     visited[y][x] = 1
     while tile != '.':
         if tile != '.':
-            outflow = connection.index(1)
+            connection = findconnection(y,x,grid)
+            connection[previous] = 0
+            if 1 in connection:
+                outflow = connection.index(1)
+            else:
+                for location in toggled:
+                    visited[location[0]][location[1]] = 0
+                return False
             previous = 3 - outflow
             y += {0:-1,1:0,2:0,3:1}[outflow]
             x += {0:0,1:-1,2:1,3:0}[outflow]
             if visited[y][x] == 1:
                 for row in visited:
                     if 0 in row:
+                        for location in toggled:
+                            visited[location[0]][location[1]] = 0
                         return False
                 return True
             visited[y][x] = 1
-        connection = findconnection(y,x,grid)
+            toggled.append([y,x])
         tile = lines[y][x]
-        connection[previous] = 0
     
     connection = findconnection(y,x,grid)
     connection[previous] = 0
@@ -190,21 +201,33 @@ def travelpath(position, previous, visited, grid):
             temp[i] = 1
             temp[previous] = 1
             lines[y][x] = bends[str(temp)]
-            betterprint(lines, visited)
-            if travelpath([y + dy, x + dx], 3 - i, visited, grid):
+            if travelpath([y + dy, x + dx], 3 - i, visited.copy(), grid):
                 return True
             lines[y][x] = '.'
         i += 1
-    visited[y][x] = 0
+    for location in toggled:
+        visited[location[0]][location[1]] = 0
     return False
 
-print(blank)
-betterprint(lines, blank)
+initial = []
+row = 0
+while row < height:
+    initial.append([])
+    col = 0
+    while col < width:
+        if lines[row][col] == '#':
+            initial[row].append(1)
+        else:
+            initial[row].append(0)
+        col += 1
+    row += 1
+
+betterprint(lines, initial)
 print()
-travelpath([0,0], 3, blank, lines)
+# travelpath([0,0], 3, initial, lines)
 updateconnections()
 updatemap()
-betterprint(lines, blank)
+# betterprint(lines, initial)
 
 row = 0
 while row < height:
