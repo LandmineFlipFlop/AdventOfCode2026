@@ -25,8 +25,6 @@ while region < len(regions):
             tile = regions[region][row][col]
             if tile == '@':
                 robots.append([region, row, col])
-            if tile == 'S':
-                shelters.append([region, row, col])
             col += 1
         row += 1
     region += 1
