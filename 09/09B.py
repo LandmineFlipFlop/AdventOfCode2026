@@ -92,6 +92,120 @@ while proceed:
 
 scores = {'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13, '.': 0, '#': 0}
 
+
+def findconnection(row, col, grid):
+    temp = [0,0,0,0]
+    if row > 0:
+        if grid[row - 1][col] in ['F', '7', '|']:
+            temp[0] = 1
+    if row < height - 1:
+        if grid[row + 1][col] in ['L', 'J', '|']:
+            temp[3] = 1
+    if col > 0:
+        if grid[row][col - 1] in ['F', 'L', '-']:
+            temp[1] = 1
+    if col < width - 1:
+        if grid[row][col + 1] in ['7', 'J', '-']:
+            temp[2] = 1
+    if sum(temp) != 2:
+        if row > 0:
+            if grid[row - 1][col] in ['.']:
+                temp[0] = 1
+        if row < height - 1:
+            if grid[row + 1][col] in ['.']:
+                temp[3] = 1
+        if col > 0:
+            if grid[row][col - 1] in ['.']:
+                temp[1] = 1
+        if col < width - 1:
+            if grid[row][col + 1] in ['.']:
+                temp[2] = 1
+    return temp
+
+blank = []
+row = 0
+while row < height:
+    blank.append([])
+    col = 0
+    while col < width:
+        blank[row].append(0)
+        col += 1
+    row += 1
+
+def betterprint(grid, visited):
+    better = []
+    row = 0
+    while row < height:
+        better.append([])
+        col = 0
+        while col < width:
+            char = {'F':'╭-','7':'╮ ','J':'╯ ','L':'╰-','-':'--','|':'| ','#':'##','.':'  ',0:red('0 '),1:green('1 ')}[grid[row][col]]
+            if visited[row][col] == 0:
+                char = red(char)
+            else:
+                char = green(char)
+            better[row].append(char)
+            col += 1
+        row += 1
+    printmap(better)
+    print()
+
+def travelpath(position, previous, visited, grid):
+    y = position[0]
+    x = position[1]
+    if visited[y][x] == 1:
+        for row in visited:
+            if 0 in row:
+                return False
+        return True
+    visited[y][x] = 1
+    connection = connections[y][x] + []
+    tile = lines[y][x]
+    connection[previous] = 0
+    visited[y][x] = 1
+    while tile != '.':
+        if tile != '.':
+            outflow = connection.index(1)
+            previous = 3 - outflow
+            y += {0:-1,1:0,2:0,3:1}[outflow]
+            x += {0:0,1:-1,2:1,3:0}[outflow]
+            if visited[y][x] == 1:
+                for row in visited:
+                    if 0 in row:
+                        return False
+                return True
+            visited[y][x] = 1
+        connection = findconnection(y,x,grid)
+        tile = lines[y][x]
+        connection[previous] = 0
+    
+    connection = findconnection(y,x,grid)
+    connection[previous] = 0
+    i = 0
+    while i < 4:
+        if connection[i] == 1:
+            dy = {0: -1, 1: 0, 2: 0, 3: 1}[i]
+            dx = {0: 0, 1: -1, 2: 1, 3: 0}[i]
+            temp = [0, 0, 0, 0]
+            temp[i] = 1
+            temp[previous] = 1
+            lines[y][x] = bends[str(temp)]
+            betterprint(lines, visited)
+            if travelpath([y + dy, x + dx], 3 - i, visited, grid):
+                return True
+            lines[y][x] = '.'
+        i += 1
+    visited[y][x] = 0
+    return False
+
+print(blank)
+betterprint(lines, blank)
+print()
+travelpath([0,0], 3, blank, lines)
+updateconnections()
+updatemap()
+betterprint(lines, blank)
+
 row = 0
 while row < height:
     col = 0
@@ -99,19 +213,6 @@ while row < height:
         count += scores[lines[row][col]] * (1 + row + (1000 * col))
         col += 1
     row += 1
-
-print(connections)
-printmap(lines)
-
-def travelpath(position, previous, depth):
-    y = position[0]
-    x = position[1]
-    connection = connections[y][x] + []
-    tile = lines[y][x]
-    connection[previous] = 0
-
-
-travelpath([0,0], 3, 0)
 
 print(green("count: " + str(count)))
 timerstop(startTime)
