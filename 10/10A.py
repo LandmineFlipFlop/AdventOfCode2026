@@ -16,7 +16,6 @@ for line in lines:
         regions[len(regions) - 1].append(list(line))
 
 robots = []
-shelters = []
 region = 0
 while region < len(regions):
     row = 0
@@ -31,23 +30,6 @@ while region < len(regions):
             col += 1
         row += 1
     region += 1
-
-# def betterprint(grid):
-#     better = []
-#     row = 0
-#     while row < len(grid):
-#         better.append([])
-#         col = 0
-#         while col < len(grid[0]):
-#             char = {'#':yellow('██'),'.':'  ','@':blue("<>"),'S':green("()")}[grid[row][col]]
-#             better[row].append(char)
-#             col += 1
-#         row += 1
-#     printmap(better)
-#     print()
-
-# for region in regions:
-#     betterprint(region)
 
 lengths = []
 
