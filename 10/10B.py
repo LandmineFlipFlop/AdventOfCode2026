@@ -32,30 +32,62 @@ while region < len(regions):
 
 lengths = []
 
-def movebot(group, dy, dx):
+def movebots(current, dy, dx):
     temp = []
-    for bot in group:
+    for bot in current:
         if regions[bot[0]][bot[1] + dy][bot[2] + dx] == '#':
-            temp += [bot[0], bot[1], bot[2]]
+            temp.append([bot[0], bot[1], bot[2]])
         else:
-            temp += [bot[0], bot[1] + dy, bot[2] + dx]
+            temp.append([bot[0], bot[1] + dy, bot[2] + dx])
     return temp
 
-def checksheltered(group):
-    for bot in group:
+def checksheltered(current):
+    for bot in current:
         if regions[bot[0]][bot[1]][bot[2]] != 'S':
             return False
     return True
 
-def pathfind(group, previous, depth):
-    pass
+def getdirections(current):
+    temp = [0, 0, 0, 0]
+    for bot in current:
+        if regions[bot[0]][bot[1] - 1][bot[2]] != '#':
+            temp[0] = 1
+        if regions[bot[0]][bot[1] + 1][bot[2]] != '#':
+            temp[3] = 1
+        if regions[bot[0]][bot[1]][bot[2] - 1] != '#':
+            temp[1] = 1
+        if regions[bot[0]][bot[1]][bot[2] + 1] != '#':
+            temp[2] = 1
+    return temp
+
+recorded = []
+
+def pathfind(groups, depth):
+    for group in groups:
+        new = []
+        newgroups = []
+        if not group in recorded:
+            recorded.append(group)
+            directions = getdirections(group)
+            i = 0
+            while i < 4:
+                if directions[i] == 1:
+                    dy = {0: -1, 1: 0, 2: 0, 3: 1}[i]
+                    dx = {0: 0, 1: -1, 2: 1, 3: 0}[i]
+                    new = movebots(group, dy, dx)
+                    if checksheltered(new):
+                        return depth
+                    newgroups.append(new)
+                i += 1
+    return pathfind(newgroups, depth + 1)
+
 
 for group in robots:
-    print(group)
     board = group[0][0]
     lastregion = board
     lengths = []
-    pathfind(group, 0, 0)
+    recorded = []
+    pathfind([group], 0)
 
 # count *= sum(lengths)
 
