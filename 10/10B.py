@@ -1,10 +1,10 @@
 import sys, time, copy
 sys.path.append("../utils.py")
 from utils import *
-with open ('10test.txt', 'r') as casefile:
-    lines = casefile.read().splitlines()
-# with open ('10full.txt', 'r') as casefile:
+# with open ('10test.txt', 'r') as casefile:
 #     lines = casefile.read().splitlines()
+with open ('10full.txt', 'r') as casefile:
+    lines = casefile.read().splitlines()
 startTime = time.time()
 count = 1
 
@@ -63,9 +63,10 @@ def getdirections(current):
 recorded = []
 
 def pathfind(groups, depth):
+    print(yellow(depth))
+    newgroups = []
     for group in groups:
         new = []
-        newgroups = []
         if not group in recorded:
             recorded.append(group)
             directions = getdirections(group)
@@ -79,6 +80,8 @@ def pathfind(groups, depth):
                         return depth
                     newgroups.append(new)
                 i += 1
+    if newgroups == []:
+        return False
     return pathfind(newgroups, depth + 1)
 
 
@@ -87,9 +90,8 @@ for group in robots:
     lastregion = board
     lengths = []
     recorded = []
-    pathfind([group], 0)
-
-# count *= sum(lengths)
+    count *= pathfind([group], 1)
+    print(green(count))
 
 
 print(green("count: " + str(count)))
